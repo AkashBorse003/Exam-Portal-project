@@ -39,7 +39,7 @@ public class ManualGradingController {
         if (answer == null) return ResponseEntity.notFound().build();
         if (!answer.isManualGradingRequired()) return ResponseEntity.badRequest().body("This answer does not require manual grading");
         if (answer.isGraded()) return ResponseEntity.status(409).body("This answer has already been graded");
-        double maximum = answer.getQuestion() == null ? 0 : answer.getQuestion().getMarks();
+        double maximum = answer.getQuestion() == null ? 0 : (answer.getQuestion().getMarks() > 0 ? answer.getQuestion().getMarks() : 1.0);
         if (request.getAwardedMarks() > maximum) return ResponseEntity.badRequest().body("Awarded marks cannot exceed question marks");
 
         Result result = answer.getResult();
@@ -49,7 +49,7 @@ public class ManualGradingController {
         catch (RuntimeException ex) { return ResponseEntity.status(409).body("Quiz maximum marks are invalid"); }
         double totalQuestionMarks = 0;
         for (Answer row : answers.findByResultRid(result.getRid())) {
-            if (row.getQuestion() != null) totalQuestionMarks += Math.max(0, row.getQuestion().getMarks());
+            if (row.getQuestion() != null) totalQuestionMarks += row.getQuestion().getMarks() > 0 ? row.getQuestion().getMarks() : 1.0;
         }
         if (totalQuestionMarks <= 0 || maxMarks <= 0) return ResponseEntity.status(409).body("Result marking configuration is invalid");
 

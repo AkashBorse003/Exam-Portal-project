@@ -19,12 +19,15 @@ import com.exam.examportal.entity.Role;
 import com.exam.examportal.entity.User;
 import com.exam.examportal.entity.UserRole;
 import com.exam.examportal.service.UserService;
+import com.exam.examportal.repo.UserRepository;
+import org.springframework.http.ResponseEntity;
 
 @RestController
 @RequestMapping("/user")
 @CrossOrigin("*")
 public class UserController {
     @Autowired private UserService userService;
+    @Autowired private UserRepository users;
 
     @PostMapping("/")
     public User createUser(@RequestBody User user) throws Exception {
@@ -52,8 +55,14 @@ public class UserController {
 
     @DeleteMapping("/{userid}")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public void deleteUser(@PathVariable("userid") Long userid) {
+    public ResponseEntity<?> deleteUser(@PathVariable("userid") Long userid) {
+        User target = users.findById(userid).orElse(null);
+        if (target == null) return ResponseEntity.notFound().build();
+        boolean isAdmin = target.getAuthorities().stream().anyMatch(a -> "ADMIN".equals(a.getAuthority()));
+        if (isAdmin && users.countByUserRolesRoleRolename("ADMIN") <= 1)
+            return ResponseEntity.status(409).body("The last administrator cannot be deleted");
         userService.deleteUser(userid);
+        return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/update")
