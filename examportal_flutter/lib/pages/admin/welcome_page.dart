@@ -69,7 +69,7 @@ class _WelcomePageState extends State<WelcomePage> {
           Wrap(alignment: WrapAlignment.center, children: [
             _card(context, title: 'Quiz Management', text: 'Create and manage exams, question banks, scheduling, scoring and publishing settings.', link: 'Go to Quiz Management', onTap: () => context.go('/admin/view-quizes')),
             _card(context, title: 'Question Bank', text: 'Create questions with type, difficulty, marks, tags and explanations.', link: 'Go to Questions', onTap: () => context.go('/admin/view-quizes')),
-            _card(context, title: 'User Management', text: 'Manage system users and user groups.', link: 'Go to User Management', onTap: () => showSnack(context, 'Dedicated user-management screens are still pending')),
+            _card(context, title: 'User Management', text: 'Manage system users and user groups.', link: 'Go to User Management', onTap: () => context.go('/admin/users')),
           ]),
         ])),
       );

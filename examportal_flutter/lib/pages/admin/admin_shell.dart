@@ -27,6 +27,7 @@ class AdminShell extends StatelessWidget {
           const MenuEntry(icon: Icons.add, label: 'Add Quiz', route: '/admin/add-quiz'),
           const MenuEntry(icon: Icons.rate_review, label: 'Manual Grading', route: '/admin/manual-grading'),
           const MenuEntry(icon: Icons.visibility, label: 'Proctoring Activity', route: '/admin/proctoring-events'),
+          const MenuEntry(icon: Icons.people, label: 'User Management', route: '/admin/users'),
           MenuEntry(
             icon: Icons.logout,
             label: 'Logout',

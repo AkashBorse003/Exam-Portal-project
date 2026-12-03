@@ -34,6 +34,20 @@ public class AdminRoleController {
         return result;
     }
 
+    @GetMapping("/users")
+    public List<UserAccessSummary> listUsers() {
+        List<UserAccessSummary> result = new ArrayList<UserAccessSummary>();
+        for (User user : users.findAll()) {
+            List<Long> roleIds = new ArrayList<Long>();
+            List<String> roleNames = new ArrayList<String>();
+            for (UserRole link : user.getUserRoles()) {
+                if (link.getRole() != null) { roleIds.add(link.getRole().getRoleid()); roleNames.add(link.getRole().getRolename()); }
+            }
+            result.add(new UserAccessSummary(user.getId(), user.getUsername(), user.getFirstname(), user.getLastname(), user.getEmail(), user.isEnabled(), roleIds, roleNames));
+        }
+        return result;
+    }
+
     @PutMapping("/users/{userId}/roles")
     @Transactional
     public ResponseEntity<?> replaceRoles(@PathVariable Long userId, @RequestBody RoleAssignmentRequest request) {
@@ -61,6 +75,11 @@ public class AdminRoleController {
         return ResponseEntity.ok(new RoleAssignmentResponse(userId, request.getRoleIds()));
     }
 
+    public static class UserAccessSummary {
+        private final Long id; private final String username; private final String firstname; private final String lastname; private final String email; private final boolean enabled; private final List<Long> roleIds; private final List<String> roleNames;
+        public UserAccessSummary(Long id, String username, String firstname, String lastname, String email, boolean enabled, List<Long> roleIds, List<String> roleNames) { this.id=id; this.username=username; this.firstname=firstname; this.lastname=lastname; this.email=email; this.enabled=enabled; this.roleIds=roleIds; this.roleNames=roleNames; }
+        public Long getId(){return id;} public String getUsername(){return username;} public String getFirstname(){return firstname;} public String getLastname(){return lastname;} public String getEmail(){return email;} public boolean isEnabled(){return enabled;} public List<Long> getRoleIds(){return roleIds;} public List<String> getRoleNames(){return roleNames;}
+    }
     public static class RoleAssignmentRequest {
         private List<Long> roleIds;
         public List<Long> getRoleIds() { return roleIds; }
