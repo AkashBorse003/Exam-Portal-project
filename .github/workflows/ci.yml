@@ -46,3 +46,6 @@ jobs:
       - name: Run Flutter tests
         working-directory: examportal_flutter
         run: flutter test
+      - name: Build Android debug APK
+        working-directory: examportal_flutter
+        run: flutter build apk --debug
