@@ -36,9 +36,13 @@ jobs:
       - name: Install Flutter dependencies
         working-directory: examportal_flutter
         run: flutter pub get
-      - name: Analyze Flutter code
+      - name: Analyze Flutter code (fail on errors)
         working-directory: examportal_flutter
-        run: flutter analyze
+        shell: bash
+        run: |
+          dart analyze --format machine > "$RUNNER_TEMP/flutter-analyze.txt" || true
+          cat "$RUNNER_TEMP/flutter-analyze.txt"
+          if grep -q '^ERROR|' "$RUNNER_TEMP/flutter-analyze.txt"; then exit 1; fi
       - name: Run Flutter tests
         working-directory: examportal_flutter
         run: flutter test
