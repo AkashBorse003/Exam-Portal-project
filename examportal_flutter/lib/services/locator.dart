@@ -1,0 +1,21 @@
+import 'api_client.dart';
+import 'analytics_service.dart';
+import 'auth_service.dart';
+import 'exam_service.dart';
+import 'category_service.dart';
+import 'question_service.dart';
+import 'quiz_service.dart';
+import 'result_service.dart';
+import 'user_service.dart';
+
+/// App-wide singletons - the Flutter equivalent of Angular's
+/// `@Injectable({ providedIn: 'root' })` services.
+final ApiClient apiClient = ApiClient();
+final AuthService authService = AuthService(apiClient);
+final CategoryService categoryService = CategoryService(apiClient);
+final QuizService quizService = QuizService(apiClient);
+final QuestionService questionService = QuestionService(apiClient);
+final ResultService resultService = ResultService(apiClient);
+final ExamService examService = ExamService(apiClient);
+final UserService userService = UserService(apiClient);
+final AnalyticsService analyticsService = AnalyticsService(apiClient);

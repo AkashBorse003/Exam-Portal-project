@@ -1,0 +1,32 @@
+
+name: examportal
+description: Online quiz / exam portal - Flutter port of the Angular examportal UI.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  http: ^1.2.0
+  go_router: ">=14.0.0 <20.0.0"
+  shared_preferences: ^2.2.0
+  flutter_html: ^3.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^4.0.0
+
+dependency_overrides:
+  html: 0.15.4
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/

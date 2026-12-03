@@ -1,0 +1,3 @@
+package com.exam.examportal.entity;
+import javax.persistence.*; import java.time.LocalDateTime;
+@Entity @Table(name="question_bookmarks", uniqueConstraints=@UniqueConstraint(columnNames={"username","questionId"})) public class QuestionBookmark { @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id; @Column(nullable=false) private String username; @Column(nullable=false) private Long questionId; private LocalDateTime createdAt=LocalDateTime.now(); public Long getId(){return id;} public String getUsername(){return username;} public void setUsername(String v){username=v;} public Long getQuestionId(){return questionId;} public void setQuestionId(Long v){questionId=v;} public LocalDateTime getCreatedAt(){return createdAt;} }
