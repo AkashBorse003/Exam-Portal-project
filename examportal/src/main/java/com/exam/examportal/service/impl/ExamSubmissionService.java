@@ -216,6 +216,8 @@ public class ExamSubmissionService {
         List<Question> attemptQuestions = new ArrayList<>(attempt.getQuestions());
         int attempted = 0;
         int correct = 0;
+        int incorrect = 0;
+        int pendingManual = 0;
         double earnedQuestionMarks = 0.0;
         double availableQuestionMarks = 0.0;
         List<Answer> answerRows = new ArrayList<>();
@@ -223,26 +225,34 @@ public class ExamSubmissionService {
             String selected = submitted.containsKey(question.getQuesid()) ? submitted.get(question.getQuesid()) : "";
             double questionMarks = question.getMarks() > 0 ? question.getMarks() : 1.0;
             availableQuestionMarks += questionMarks;
+            boolean manualQuestion = isManualQuestion(question);
             if (!selected.isEmpty()) {
                 if (!isValidSubmittedAnswer(question, selected)) {
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid option submitted for question " + question.getQuesid());
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid answer submitted for question " + question.getQuesid());
                 }
                 attempted++;
-                if (isCorrectAnswer(question, selected)) {
+                if (manualQuestion) {
+                    pendingManual++;
+                } else if (isCorrectAnswer(question, selected)) {
                     correct++;
                     earnedQuestionMarks += questionMarks;
+                } else {
+                    incorrect++;
                 }
             }
             Answer answer = new Answer();
             answer.setQuestion(question);
             answer.setUserAnswer(selected);
+            answer.setManualGradingRequired(manualQuestion && !selected.isEmpty());
+            answer.setGraded(!manualQuestion || selected.isEmpty());
+            answer.setAwardedMarks(!manualQuestion && !selected.isEmpty() && isCorrectAnswer(question, selected) ? questionMarks : 0.0);
             answerRows.add(answer);
         }
 
         double maxMarks;
         try { maxMarks = Double.parseDouble(attempt.getQuiz().getMaxMarks().trim()); }
         catch (RuntimeException ex) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Quiz maximum marks are invalid"); }
-        double penalty = (attempted - correct) * Math.max(0.0, attempt.getQuiz().getNegativeMarking());
+        double penalty = incorrect * Math.max(0.0, attempt.getQuiz().getNegativeMarking());
         double rawScore = Math.max(0.0, earnedQuestionMarks - penalty);
         double marks = BigDecimal.valueOf(maxMarks)
                 .multiply(BigDecimal.valueOf(rawScore))
@@ -258,7 +268,8 @@ public class ExamSubmissionService {
         result.setQuiz(attempt.getQuiz());
         result.setMarks(marks);
         result.setCorrectAns(correct);
-        result.setIncorrectAns(attempted - correct);
+        result.setIncorrectAns(incorrect);
+        result.setPendingGrading(pendingManual > 0);
         result.setAttempted(attempted);
         result.setTotalQuestions(attemptQuestions.size());
         result.setPercentage(percentage);
@@ -296,9 +307,15 @@ public class ExamSubmissionService {
         return review;
     }
 
+    private boolean isManualQuestion(Question question) {
+        String type = question.getQuestionType() == null ? "" : question.getQuestionType().trim();
+        return "ESSAY".equalsIgnoreCase(type) || "DESCRIPTIVE".equalsIgnoreCase(type);
+    }
+
     private boolean isValidSubmittedAnswer(Question question, String selected) {
         String type = question.getQuestionType() == null ? "SINGLE_CHOICE" : question.getQuestionType();
-        if ("SHORT_ANSWER".equalsIgnoreCase(type)) return selected.length() <= 2000;
+        if ("SHORT_ANSWER".equalsIgnoreCase(type) || "FILL_BLANK".equalsIgnoreCase(type)
+                || "ESSAY".equalsIgnoreCase(type) || "DESCRIPTIVE".equalsIgnoreCase(type)) return selected.length() <= 5000;
         if ("MULTIPLE_SELECT".equalsIgnoreCase(type)) {
             String[] values = selected.split(",");
             if (values.length == 0) return false;
@@ -310,7 +327,7 @@ public class ExamSubmissionService {
 
     private boolean isCorrectAnswer(Question question, String selected) {
         String expected = question.getAnswer() == null ? "" : question.getAnswer().trim();
-        if ("SHORT_ANSWER".equalsIgnoreCase(question.getQuestionType())) return expected.equalsIgnoreCase(selected.trim());
+        if ("SHORT_ANSWER".equalsIgnoreCase(question.getQuestionType()) || "FILL_BLANK".equalsIgnoreCase(question.getQuestionType())) return expected.equalsIgnoreCase(selected.trim());
         if ("MULTIPLE_SELECT".equalsIgnoreCase(question.getQuestionType())) {
             Set<String> expectedSet = new HashSet<>();
             Set<String> selectedSet = new HashSet<>();

@@ -51,8 +51,8 @@ public class QuestionImportExportController {
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<byte[]> exportCsv(@PathVariable long quizId) {
         Quiz quiz=quizzes.findById(quizId).orElse(null); if(quiz==null) return ResponseEntity.notFound().build();
-        StringBuilder out=new StringBuilder("content,option1,option2,option3,option4,answer,explanation,difficulty,marks,tags\n");
-        for(Question q:questions.findByQuiz(quiz)) out.append(csv(q.getContent())).append(',').append(csv(q.getOption1())).append(',').append(csv(q.getOption2())).append(',').append(csv(q.getOption3())).append(',').append(csv(q.getOption4())).append(',').append(csv(q.getAnswer())).append(',').append(csv(q.getExplanation())).append(',').append(csv(q.getDifficulty())).append(',').append(q.getMarks()).append(',').append(csv(q.getTags())).append('\n');
+        StringBuilder out=new StringBuilder("content,option1,option2,option3,option4,answer,explanation,difficulty,marks,tags,questionType,sectionName,shuffleOptions\n");
+        for(Question q:questions.findByQuiz(quiz)) out.append(csv(q.getContent())).append(',').append(csv(q.getOption1())).append(',').append(csv(q.getOption2())).append(',').append(csv(q.getOption3())).append(',').append(csv(q.getOption4())).append(',').append(csv(q.getAnswer())).append(',').append(csv(q.getExplanation())).append(',').append(csv(q.getDifficulty())).append(',').append(q.getMarks()).append(',').append(csv(q.getTags())).append(',').append(csv(q.getQuestionType())).append(',').append(csv(q.getSectionName())).append(',').append(q.isShuffleOptions()).append('\n');
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION,"attachment; filename=quiz-"+quizId+"-questions.csv").contentType(MediaType.parseMediaType("text/csv")).body(out.toString().getBytes(StandardCharsets.UTF_8));
     }
     private static String csv(String s){ if(s==null)return "\"\""; return "\""+s.replace("\"","\"\"")+"\""; }
