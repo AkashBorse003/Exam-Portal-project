@@ -9,6 +9,7 @@ import 'report_service.dart';
 import 'notification_service.dart';
 import 'grading_service.dart';
 import 'proctoring_service.dart';
+import 'admin_attempt_service.dart';
 import 'result_service.dart';
 import 'user_service.dart';
 
@@ -28,3 +29,5 @@ final ReportService reportService = ReportService(apiClient);
 final NotificationService notificationService = NotificationService(apiClient);
 final GradingService gradingService = GradingService(apiClient);
 final ProctoringService proctoringService = ProctoringService(apiClient);
+
+final AdminAttemptService adminAttemptService = AdminAttemptService(apiClient);

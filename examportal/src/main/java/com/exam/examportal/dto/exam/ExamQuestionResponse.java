@@ -1,6 +1,9 @@
 package com.exam.examportal.dto.exam;
 
 import com.exam.examportal.entity.exam.Question;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 /** Student-safe question DTO. Deliberately excludes the correct answer. */
 public class ExamQuestionResponse {
@@ -15,20 +18,27 @@ public class ExamQuestionResponse {
     private String difficulty;
     private double marks;
     private String tags;
+    private String sectionName;
     private QuizSummary quiz;
 
     public ExamQuestionResponse(Question question) {
         this.quesid = question.getQuesid();
         this.content = question.getContent();
         this.image = question.getImage();
-        this.option1 = question.getOption1();
-        this.option2 = question.getOption2();
-        this.option3 = question.getOption3();
-        this.option4 = question.getOption4();
+        List<String> options = new ArrayList<String>();
+        for (String option : new String[] { question.getOption1(), question.getOption2(), question.getOption3(), question.getOption4() }) {
+            if (option != null && !option.trim().isEmpty()) options.add(option);
+        }
+        if (question.isShuffleOptions()) Collections.shuffle(options);
+        this.option1 = options.size() > 0 ? options.get(0) : null;
+        this.option2 = options.size() > 1 ? options.get(1) : null;
+        this.option3 = options.size() > 2 ? options.get(2) : null;
+        this.option4 = options.size() > 3 ? options.get(3) : null;
         this.questionType = question.getQuestionType();
         this.difficulty = question.getDifficulty();
         this.marks = question.getMarks();
         this.tags = question.getTags();
+        this.sectionName = question.getSectionName();
         if (question.getQuiz() != null) {
             this.quiz = new QuizSummary(question.getQuiz().getQid(), question.getQuiz().getTitle(),
                     question.getQuiz().getMaxMarks(), question.getQuiz().getNumberOfQuetions());
@@ -46,6 +56,7 @@ public class ExamQuestionResponse {
     public String getDifficulty() { return difficulty; }
     public double getMarks() { return marks; }
     public String getTags() { return tags; }
+    public String getSectionName() { return sectionName; }
     public QuizSummary getQuiz() { return quiz; }
 
     public static class QuizSummary {

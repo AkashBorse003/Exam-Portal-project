@@ -13,6 +13,8 @@ class Question {
   String difficulty;
   double marks;
   String tags;
+  String sectionName;
+  bool shuffleOptions;
   Quiz? quiz;
 
   /// The quiz object exactly as the server sent it. Sent back unchanged on update
@@ -34,7 +36,9 @@ class Question {
     this.questionType = 'SINGLE_CHOICE',
     this.difficulty = 'MEDIUM',
     this.marks = 1,
-    this.tags = '', 
+    this.tags = '',
+    this.sectionName = '',
+    this.shuffleOptions = false,
     this.quiz,
     this.rawQuiz,
     this.givenAnswer = '',
@@ -53,6 +57,8 @@ class Question {
         difficulty: (j['difficulty'] ?? 'MEDIUM').toString(),
         marks: (j['marks'] as num?)?.toDouble() ?? 1,
         tags: (j['tags'] ?? '').toString(),
+        sectionName: (j['sectionName'] ?? '').toString(),
+        shuffleOptions: j['shuffleOptions'] == true,
         quiz: j['quiz'] is Map<String, dynamic>
             ? Quiz.fromJson(j['quiz'] as Map<String, dynamic>)
             : null,
@@ -72,6 +78,8 @@ class Question {
         'difficulty': difficulty,
         'marks': marks,
         'tags': tags,
+        'sectionName': sectionName,
+        'shuffleOptions': shuffleOptions,
         'quiz': rawQuiz ?? (quiz?.qid != null ? {'qid': quiz!.qid} : null),
       };
 

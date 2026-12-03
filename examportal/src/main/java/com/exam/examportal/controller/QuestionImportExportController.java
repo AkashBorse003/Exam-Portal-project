@@ -25,7 +25,7 @@ public class QuestionImportExportController {
     private final QuizRepository quizzes;
     public QuestionImportExportController(QuestionRepository questions, QuizRepository quizzes) { this.questions=questions; this.quizzes=quizzes; }
 
-    // CSV header: content,option1,option2,option3,option4,answer,explanation,difficulty,marks,tags
+    // CSV header: content,option1,option2,option3,option4,answer,explanation,difficulty,marks,tags,questionType,sectionName,shuffleOptions
     @PostMapping(value="/import/{quizId}", consumes=MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<?> importCsv(@PathVariable long quizId, @RequestParam("file") MultipartFile file) throws Exception {
@@ -37,8 +37,9 @@ public class QuestionImportExportController {
             while((line=br.readLine())!=null) { row++; if(header){header=false;continue;} if(line.trim().isEmpty()) continue;
                 List<String> c=parseCsv(line); if(c.size()<6) return ResponseEntity.badRequest().body("Invalid CSV at row "+row+": at least 6 columns required.");
                 Question q=new Question(); q.setQuiz(quiz); q.setContent(c.get(0)); q.setOption1(c.get(1)); q.setOption2(c.get(2)); q.setOption3(c.get(3)); q.setOption4(c.get(4)); q.setAnswer(c.get(5));
-                if(c.size()>6) q.setExplanation(c.get(6)); if(c.size()>7) q.setDifficulty(c.get(7)); if(c.size()>8 && !c.get(8).isEmpty()) q.setMarks(Double.parseDouble(c.get(8))); if(c.size()>9) q.setTags(c.get(9));
-                if(q.getContent().trim().isEmpty() || q.getAnswer().trim().isEmpty()) return ResponseEntity.badRequest().body("Question and answer are required at row "+row);
+                if(c.size()>6) q.setExplanation(c.get(6)); if(c.size()>7) q.setDifficulty(c.get(7)); if(c.size()>8 && !c.get(8).isEmpty()) q.setMarks(Double.parseDouble(c.get(8))); if(c.size()>9) q.setTags(c.get(9)); if(c.size()>10 && !c.get(10).trim().isEmpty()) q.setQuestionType(c.get(10).trim().toUpperCase()); if(c.size()>11) q.setSectionName(c.get(11)); if(c.size()>12) q.setShuffleOptions(Boolean.parseBoolean(c.get(12)));
+                boolean manual = "ESSAY".equalsIgnoreCase(q.getQuestionType()) || "DESCRIPTIVE".equalsIgnoreCase(q.getQuestionType());
+                if(q.getContent().trim().isEmpty() || (!manual && q.getAnswer().trim().isEmpty())) return ResponseEntity.badRequest().body("Question and answer are required at row "+row);
                 batch.add(q);
             }
         }

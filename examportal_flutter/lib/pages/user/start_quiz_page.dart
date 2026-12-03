@@ -26,7 +26,7 @@ class StartQuizPage extends StatefulWidget {
   State<StartQuizPage> createState() => _StartQuizPageState();
 }
 
-class _StartQuizPageState extends State<StartQuizPage> {
+class _StartQuizPageState extends State<StartQuizPage> with WidgetsBindingObserver {
   List<Question>? _questions; // null while loading
   Timer? _timer;
   Timer? _autosaveTimer;
@@ -43,6 +43,7 @@ class _StartQuizPageState extends State<StartQuizPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadQuestions();
   }
 
@@ -50,7 +51,19 @@ class _StartQuizPageState extends State<StartQuizPage> {
   void dispose() {
     _timer?.cancel();
     _autosaveTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final id = _attemptId;
+    if (id == null || _submitted || _submitting) return;
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive || state == AppLifecycleState.detached) {
+      proctoringService.record(id, 'APP_BACKGROUND', details: 'Application entered $state').catchError((_) {});
+    } else if (state == AppLifecycleState.resumed) {
+      proctoringService.record(id, 'APP_RESUMED', details: 'Application resumed').catchError((_) {});
+    }
   }
 
   Future<void> _loadQuestions() async {
@@ -73,7 +86,7 @@ class _StartQuizPageState extends State<StartQuizPage> {
           'startedAt': session.startedAt?.toIso8601String(),
           'expiresAt': session.expiresAt?.toIso8601String(),
           'secondsAllowed': session.secondsAllowed,
-          'questions': session.questions.map((q) => <String, dynamic>{'quesid': q.quesid, 'content': q.content, 'option1': q.option1, 'option2': q.option2, 'option3': q.option3, 'option4': q.option4, 'questionType': q.questionType, 'difficulty': q.difficulty, 'marks': q.marks, 'tags': q.tags}).toList(),
+          'questions': session.questions.map((q) => <String, dynamic>{'quesid': q.quesid, 'content': q.content, 'option1': q.option1, 'option2': q.option2, 'option3': q.option3, 'option4': q.option4, 'questionType': q.questionType, 'difficulty': q.difficulty, 'marks': q.marks, 'tags': q.tags, 'sectionName': q.sectionName, 'shuffleOptions': q.shuffleOptions}).toList(),
           'answers': <String, dynamic>{},
         };
       }
@@ -290,9 +303,10 @@ class _StartQuizPageState extends State<StartQuizPage> {
                 Expanded(child: Html(data: q.content)),
               ],
             ),
+            if (q.sectionName.trim().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('Section: ${q.sectionName}', style: const TextStyle(fontWeight: FontWeight.w600, color: Colors.blueGrey))),
             const Divider(),
             const SizedBox(height: 4),
-            if (q.questionType == 'SHORT_ANSWER')
+            if (['SHORT_ANSWER', 'FILL_BLANK', 'ESSAY', 'DESCRIPTIVE'].contains(q.questionType))
               TextFormField(
                 initialValue: q.givenAnswer,
                 decoration: const InputDecoration(labelText: 'Your answer', border: OutlineInputBorder()),

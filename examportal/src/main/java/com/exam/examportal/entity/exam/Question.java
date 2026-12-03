@@ -30,6 +30,8 @@ public class Question {
     private double marks = 1.0;
     @Column(length = 1000)
     private String tags;
+    private String sectionName;
+    private boolean shuffleOptions = false;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	private Quiz quiz;
@@ -127,6 +129,10 @@ public class Question {
     public void setMarks(double marks) { this.marks = marks; }
     public String getTags() { return tags; }
     public void setTags(String tags) { this.tags = tags; }
+    public String getSectionName() { return sectionName; }
+    public void setSectionName(String sectionName) { this.sectionName = sectionName; }
+    public boolean isShuffleOptions() { return shuffleOptions; }
+    public void setShuffleOptions(boolean shuffleOptions) { this.shuffleOptions = shuffleOptions; }
 
 	public Quiz getQuiz() {
 		return quiz;

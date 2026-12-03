@@ -38,6 +38,8 @@ class _QuestionFormState extends State<QuestionForm> {
   late final _explanation = TextEditingController(text: widget.initial.explanation);
   late final _marks = TextEditingController(text: widget.initial.marks.toString());
   late final _tags = TextEditingController(text: widget.initial.tags);
+  late final _section = TextEditingController(text: widget.initial.sectionName);
+  late bool _shuffleOptions = widget.initial.shuffleOptions;
   late String _type = widget.initial.questionType;
   late String _difficulty = widget.initial.difficulty;
   late String _answer = widget.initial.answer;
@@ -47,7 +49,7 @@ class _QuestionFormState extends State<QuestionForm> {
   void initState() {
     super.initState();
     // refresh the preview + answer dropdown while typing
-    for (final c in [_content, _o1, _o2, _o3, _o4, _explanation, _marks, _tags, _answerController]) {
+    for (final c in [_content, _o1, _o2, _o3, _o4, _explanation, _marks, _tags, _section, _answerController]) {
       c.addListener(() => setState(() {}));
     }
   }
@@ -96,6 +98,8 @@ class _QuestionFormState extends State<QuestionForm> {
       difficulty: _difficulty,
       marks: double.tryParse(_marks.text) ?? 1,
       tags: _tags.text.trim(),
+      sectionName: _section.text.trim(),
+      shuffleOptions: _shuffleOptions,
     );
     await widget.onSubmit(q);
   }
@@ -194,6 +198,9 @@ class _QuestionFormState extends State<QuestionForm> {
                     TextField(controller: _marks, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: _dec('Question marks')),
                     const SizedBox(height: 16),
                     TextField(controller: _tags, decoration: _dec('Tags (comma separated)')),
+                    const SizedBox(height: 16),
+                    TextField(controller: _section, decoration: _dec('Section name (optional; e.g. Aptitude, Reasoning)')),
+                    SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Shuffle answer options for each exam'), value: _shuffleOptions, onChanged: (v) => setState(() => _shuffleOptions = v)),
                     const SizedBox(height: 16),
                     TextField(controller: _explanation, minLines: 2, maxLines: 5, decoration: _dec('Explanation (shown during review)')),
                     const SizedBox(height: 16),
