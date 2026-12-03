@@ -11,6 +11,7 @@ import 'pages/admin/proctoring_events_page.dart';
 import 'pages/admin/user_management_page.dart';
 import 'pages/admin/exam_attempts_page.dart';
 import 'pages/admin/reports_page.dart';
+import 'pages/admin/notification_broadcast_page.dart';
 import 'pages/admin/update_question_page.dart';
 import 'pages/admin/update_quiz_page.dart';
 import 'pages/admin/view_categories_page.dart';
@@ -71,6 +72,7 @@ final GoRouter appRouter = GoRouter(
         GoRoute(path: '/admin/users', builder: (context, state) => const UserManagementPage()),
         GoRoute(path: '/admin/exam-attempts', builder: (context, state) => const ExamAttemptsPage()),
         GoRoute(path: '/admin/reports', builder: (context, state) => const ReportsPage()),
+        GoRoute(path: '/admin/notifications', builder: (context, state) => const NotificationBroadcastPage()),
         GoRoute(path: '/admin/profile', builder: (context, state) => const ProfilePage()),
         GoRoute(path: '/admin/categories', builder: (context, state) => const ViewCategoriesPage()),
         GoRoute(path: '/admin/add-categories', builder: (context, state) => const AddCategoryPage()),

@@ -5,6 +5,6 @@ import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ProctoringEventRepository extends JpaRepository<ProctoringEvent, Long> {
-    List<ProctoringEvent> findByAttemptIdOrderByOccurredAtAsc(Long attemptId);
+    List<ProctoringEvent> findByAttempt_IdOrderByOccurredAtAsc(Long attemptId);
     List<ProctoringEvent> findAllByOrderByOccurredAtDesc();
 }
