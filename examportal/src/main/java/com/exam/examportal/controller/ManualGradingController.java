@@ -64,7 +64,8 @@ public class ManualGradingController {
             awardedRaw += row.getAwardedMarks();
             if (row.isManualGradingRequired() && !row.isGraded()) pending = true;
         }
-        double scaledMarks = Math.min(maxMarks, maxMarks * awardedRaw / totalQuestionMarks);
+        double penalty = result.getIncorrectAns() * Math.max(0.0, result.getQuiz().getNegativeMarking());
+        double scaledMarks = Math.min(maxMarks, maxMarks * Math.max(0.0, awardedRaw - penalty) / totalQuestionMarks);
         result.setMarks(Math.round(scaledMarks * 100.0) / 100.0);
         result.setPercentage(Math.round((result.getMarks() * 100.0 / maxMarks) * 100.0) / 100.0);
         result.setPassed(!pending && (result.getQuiz().getPassPercentage() <= 0 || result.getPercentage() >= result.getQuiz().getPassPercentage()));

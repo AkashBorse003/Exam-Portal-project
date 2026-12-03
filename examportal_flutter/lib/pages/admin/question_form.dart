@@ -47,14 +47,14 @@ class _QuestionFormState extends State<QuestionForm> {
   void initState() {
     super.initState();
     // refresh the preview + answer dropdown while typing
-    for (final c in [_content, _o1, _o2, _o3, _o4, _explanation, _marks, _tags]) {
+    for (final c in [_content, _o1, _o2, _o3, _o4, _explanation, _marks, _tags, _answerController]) {
       c.addListener(() => setState(() {}));
     }
   }
 
   @override
   void dispose() {
-    for (final c in [_content, _o1, _o2, _o3, _o4, _explanation, _marks, _tags]) {
+    for (final c in [_content, _o1, _o2, _o3, _o4, _explanation, _marks, _tags, _answerController]) {
       c.dispose();
     }
     super.dispose();
@@ -70,11 +70,14 @@ class _QuestionFormState extends State<QuestionForm> {
       showSnack(context, 'Question content is required');
       return;
     }
-    if (_type != 'SHORT_ANSWER' && (_o1.text.trim().isEmpty || _o2.text.trim().isEmpty)) {
+    final textTypes = ['SHORT_ANSWER', 'FILL_BLANK', 'ESSAY', 'DESCRIPTIVE'];
+    final isTextType = textTypes.contains(_type);
+    final isManual = _type == 'ESSAY' || _type == 'DESCRIPTIVE';
+    if (!isTextType && (_o1.text.trim().isEmpty || _o2.text.trim().isEmpty)) {
       showSnack(context, 'Option 1 and Option 2 are required');
       return;
     }
-    if (_answer.isEmpty) {
+    if (!isManual && _answer.isEmpty) {
       showSnack(context, 'Please select the correct answer');
       return;
     }
@@ -85,7 +88,7 @@ class _QuestionFormState extends State<QuestionForm> {
       option2: _o2.text,
       option3: _o3.text,
       option4: _o4.text,
-      answer: _answer,
+      answer: isManual ? '' : _answer,
       quiz: widget.initial.quiz,
       rawQuiz: widget.initial.rawQuiz,
       explanation: _explanation.text.trim(),
@@ -174,6 +177,9 @@ class _QuestionFormState extends State<QuestionForm> {
                         DropdownMenuItem(value: 'MULTIPLE_SELECT', child: Text('Multiple select (comma-separated correct answers)')),
                         DropdownMenuItem(value: 'TRUE_FALSE', child: Text('True / False')),
                         DropdownMenuItem(value: 'SHORT_ANSWER', child: Text('Short answer (exact match)')),
+                        DropdownMenuItem(value: 'FILL_BLANK', child: Text('Fill in the blank')),
+                        DropdownMenuItem(value: 'ESSAY', child: Text('Essay (manual grading)')),
+                        DropdownMenuItem(value: 'DESCRIPTIVE', child: Text('Descriptive (manual grading)')),
                       ],
                       onChanged: (v) => setState(() => _type = v ?? 'SINGLE_CHOICE'),
                     ),
@@ -191,14 +197,16 @@ class _QuestionFormState extends State<QuestionForm> {
                     const SizedBox(height: 16),
                     TextField(controller: _explanation, minLines: 2, maxLines: 5, decoration: _dec('Explanation (shown during review)')),
                     const SizedBox(height: 16),
-                    if (_type != 'SHORT_ANSWER') _optionRow(_o1, 'Enter option1', _o2, 'Enter option2'),
+                    if (!['SHORT_ANSWER', 'FILL_BLANK', 'ESSAY', 'DESCRIPTIVE'].contains(_type)) _optionRow(_o1, 'Enter option1', _o2, 'Enter option2'),
                     const SizedBox(height: 16),
-                    if (_type != 'SHORT_ANSWER') _optionRow(_o3, 'Enter option3', _o4, 'Enter option4'),
+                    if (!['SHORT_ANSWER', 'FILL_BLANK', 'ESSAY', 'DESCRIPTIVE'].contains(_type)) _optionRow(_o3, 'Enter option3', _o4, 'Enter option4'),
                     const SizedBox(height: 16),
-                    if (_type == 'SHORT_ANSWER' || _type == 'MULTIPLE_SELECT')
+                    if (_type == 'ESSAY' || _type == 'DESCRIPTIVE')
+                      const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Text('Student responses will be queued for admin manual grading.'))
+                    else if (_type == 'SHORT_ANSWER' || _type == 'FILL_BLANK' || _type == 'MULTIPLE_SELECT')
                       TextField(
                         controller: _answerController,
-                        decoration: _dec(_type == 'SHORT_ANSWER' ? 'Correct answer' : 'Correct answers (comma separated; use exact option text)'),
+                        decoration: _dec(_type == 'MULTIPLE_SELECT' ? 'Correct answers (comma separated; use exact option text)' : 'Expected answer'),
                         onChanged: (v) => _answer = v,
                       )
                     else DropdownButtonFormField<String>(

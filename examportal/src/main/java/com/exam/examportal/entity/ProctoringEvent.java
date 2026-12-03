@@ -3,6 +3,7 @@ package com.exam.examportal.entity;
 import com.exam.examportal.entity.exam.ExamAttempt;
 import java.time.LocalDateTime;
 import javax.persistence.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
 @Table(name = "proctoring_events", indexes = {
@@ -11,6 +12,7 @@ import javax.persistence.*;
 public class ProctoringEvent {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "attempt_id", nullable = false)
     private ExamAttempt attempt;
@@ -25,6 +27,7 @@ public class ProctoringEvent {
 
     public Long getId() { return id; }
     public ExamAttempt getAttempt() { return attempt; }
+    public Long getAttemptId() { return attempt == null ? null : attempt.getId(); }
     public void setAttempt(ExamAttempt attempt) { this.attempt = attempt; }
     public String getUsername() { return username; }
     public void setUsername(String username) { this.username = username; }

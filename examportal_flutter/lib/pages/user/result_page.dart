@@ -93,7 +93,7 @@ class _ResultPageState extends State<ResultPage> {
                     Text(r.quizTitle, style: t.titleLarge),
                     const SizedBox(height: 8),
                     Chip(
-                      label: Text(r.passed ? 'PASSED' : 'NOT PASSED'),
+                      label: Text(r.pendingGrading ? 'PENDING MANUAL GRADING' : (r.passed ? 'PASSED' : 'NOT PASSED')),
                     ),
                     const SizedBox(height: 8),
 
@@ -103,6 +103,7 @@ class _ResultPageState extends State<ResultPage> {
                       '${fmtNum(r.marks)} / ${fmtNum(r.maxMarks)}',
                     ),
                     line('Percentage', '${fmtNum(r.percentage)}%'),
+                    if (r.pendingGrading) line('Grading status', 'Your descriptive answers are awaiting manual grading.'),
                     line('Correct answers', '${r.correctAnswers}'),
                     line('Incorrect answers', '${r.incorrectAnswers}'),
                     line(

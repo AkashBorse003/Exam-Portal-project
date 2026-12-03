@@ -16,6 +16,7 @@ public class ExamResultResponse {
     private int totalQuestions;
     private double percentage;
     private boolean passed;
+    private boolean pendingGrading;
     private boolean reviewAllowed;
     private LocalDateTime submittedAt;
 
@@ -31,6 +32,7 @@ public class ExamResultResponse {
         this.totalQuestions = result.getTotalQuestions();
         this.percentage = result.getPercentage();
         this.passed = result.isPassed();
+        this.pendingGrading = result.isPendingGrading();
         this.reviewAllowed = result.getQuiz() != null && result.getQuiz().isAllowReview();
         this.submittedAt = result.getSubmittedAt();
     }
@@ -49,6 +51,7 @@ public class ExamResultResponse {
     public int getTotalQuestions() { return totalQuestions; }
     public double getPercentage() { return percentage; }
     public boolean isPassed() { return passed; }
+    public boolean isPendingGrading() { return pendingGrading; }
     public boolean isReviewAllowed() { return reviewAllowed; }
     public LocalDateTime getSubmittedAt() { return submittedAt; }
 }

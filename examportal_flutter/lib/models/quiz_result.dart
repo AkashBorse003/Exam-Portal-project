@@ -13,6 +13,7 @@ class QuizResult {
   final DateTime? submittedAt;
   final bool passed;
   final bool reviewAllowed;
+  final bool pendingGrading;
 
   const QuizResult({
     this.resultId,
@@ -28,6 +29,7 @@ class QuizResult {
     this.submittedAt,
     this.passed = false,
     this.reviewAllowed = true,
+    this.pendingGrading = false,
   });
 
   factory QuizResult.fromJson(Map<String, dynamic> json) => QuizResult(
@@ -44,5 +46,6 @@ class QuizResult {
         submittedAt: DateTime.tryParse((json['submittedAt'] ?? '').toString()),
         passed: json['passed'] == true,
         reviewAllowed: json['reviewAllowed'] != false,
+        pendingGrading: json['pendingGrading'] == true,
       );
 }

@@ -262,7 +262,7 @@ public class ExamSubmissionService {
         result.setAttempted(attempted);
         result.setTotalQuestions(attemptQuestions.size());
         result.setPercentage(percentage);
-        result.setPassed(attempt.getQuiz().getPassPercentage() <= 0 || percentage >= attempt.getQuiz().getPassPercentage());
+        result.setPassed(pendingManual == 0 && (attempt.getQuiz().getPassPercentage() <= 0 || percentage >= attempt.getQuiz().getPassPercentage()));
         result.setSubmittedAt(LocalDateTime.now());
         result = resultRepository.save(result);
 
