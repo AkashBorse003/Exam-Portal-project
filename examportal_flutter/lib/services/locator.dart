@@ -6,6 +6,9 @@ import 'category_service.dart';
 import 'question_service.dart';
 import 'quiz_service.dart';
 import 'report_service.dart';
+import 'notification_service.dart';
+import 'grading_service.dart';
+import 'proctoring_service.dart';
 import 'result_service.dart';
 import 'user_service.dart';
 
@@ -21,3 +24,7 @@ final ExamService examService = ExamService(apiClient);
 final UserService userService = UserService(apiClient);
 final AnalyticsService analyticsService = AnalyticsService(apiClient);
 final ReportService reportService = ReportService(apiClient);
+
+final NotificationService notificationService = NotificationService(apiClient);
+final GradingService gradingService = GradingService(apiClient);
+final ProctoringService proctoringService = ProctoringService(apiClient);

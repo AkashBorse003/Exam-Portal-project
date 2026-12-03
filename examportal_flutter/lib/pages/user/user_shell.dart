@@ -43,6 +43,8 @@ class _UserShellState extends State<UserShell> {
         onNavigate: onNavigate,
         entries: [
           const MenuEntry(icon: Icons.quiz, label: 'All Quizzes', route: '/user-dashboard/0'),
+          const MenuEntry(icon: Icons.history, label: 'Exam History', route: '/user-dashboard/history'),
+          const MenuEntry(icon: Icons.notifications, label: 'Notifications', route: '/user-dashboard/notifications'),
           for (final c in _categories)
             MenuEntry(icon: Icons.quiz, label: c.title, route: '/user-dashboard/${c.cid}'),
         ],

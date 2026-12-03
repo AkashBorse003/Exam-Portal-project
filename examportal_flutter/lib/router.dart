@@ -6,6 +6,8 @@ import 'pages/admin/add_category_page.dart';
 import 'pages/admin/add_question_page.dart';
 import 'pages/admin/add_quiz_page.dart';
 import 'pages/admin/admin_shell.dart';
+import 'pages/admin/manual_grading_page.dart';
+import 'pages/admin/proctoring_events_page.dart';
 import 'pages/admin/update_question_page.dart';
 import 'pages/admin/update_quiz_page.dart';
 import 'pages/admin/view_categories_page.dart';
@@ -18,6 +20,8 @@ import 'pages/login_page.dart';
 import 'pages/profile_page.dart';
 import 'pages/signup_page.dart';
 import 'pages/user/instructions_page.dart';
+import 'pages/user/student_history_page.dart';
+import 'pages/user/notifications_page.dart';
 import 'pages/user/load_quiz_page.dart';
 import 'pages/user/result_page.dart';
 import 'pages/user/start_quiz_page.dart';
@@ -59,6 +63,8 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state, child) => AdminShell(child: child),
       routes: [
         GoRoute(path: '/admin', builder: (context, state) => const WelcomePage()),
+        GoRoute(path: '/admin/manual-grading', builder: (context, state) => const ManualGradingPage()),
+        GoRoute(path: '/admin/proctoring-events', builder: (context, state) => const ProctoringEventsPage()),
         GoRoute(path: '/admin/profile', builder: (context, state) => const ProfilePage()),
         GoRoute(path: '/admin/categories', builder: (context, state) => const ViewCategoriesPage()),
         GoRoute(path: '/admin/add-categories', builder: (context, state) => const AddCategoryPage()),
@@ -107,6 +113,8 @@ final GoRouter appRouter = GoRouter(
     ShellRoute(
       builder: (context, state, child) => UserShell(child: child),
       routes: [
+        GoRoute(path: '/user-dashboard/history', builder: (context, state) => const StudentHistoryPage()),
+        GoRoute(path: '/user-dashboard/notifications', builder: (context, state) => const NotificationsPage()),
         GoRoute(
           path: '/user-dashboard/instruction/:qid',
           builder: (context, state) {
