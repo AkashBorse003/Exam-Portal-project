@@ -37,6 +37,7 @@ public class Result {
     private double percentage;
     private boolean passed;
     private LocalDateTime submittedAt;
+    private boolean pendingGrading = false;
 
     public Result() { }
 
@@ -62,6 +63,8 @@ public class Result {
     public void setPercentage(double percentage) { this.percentage = percentage; }
     public boolean isPassed() { return passed; }
     public void setPassed(boolean passed) { this.passed = passed; }
+    public boolean isPendingGrading() { return pendingGrading; }
+    public void setPendingGrading(boolean pendingGrading) { this.pendingGrading = pendingGrading; }
     public LocalDateTime getSubmittedAt() { return submittedAt; }
     public void setSubmittedAt(LocalDateTime submittedAt) { this.submittedAt = submittedAt; }
 }

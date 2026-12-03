@@ -6,6 +6,8 @@ import org.springframework.stereotype.Repository;
 import com.exam.examportal.entity.exam.Answer;
 //@Repository
 public interface AnswerRepository extends JpaRepository<Answer, Long> {
+    java.util.List<Answer> findByManualGradingRequiredTrueAndGradedFalseOrderByAidAsc();
+    java.util.List<Answer> findByResultRid(Long resultId);
 	
 
 }

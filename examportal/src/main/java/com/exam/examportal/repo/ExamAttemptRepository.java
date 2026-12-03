@@ -10,6 +10,7 @@ import org.springframework.data.repository.query.Param;
 import com.exam.examportal.entity.exam.ExamAttempt;
 
 public interface ExamAttemptRepository extends JpaRepository<ExamAttempt, Long> {
+    Optional<ExamAttempt> findByIdAndUser_Username(Long id, String username);
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select attempt from ExamAttempt attempt where attempt.id = :id and attempt.user.username = :username")
     Optional<ExamAttempt> findForSubmission(@Param("id") Long id, @Param("username") String username);
