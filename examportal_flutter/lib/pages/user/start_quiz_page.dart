@@ -412,7 +412,6 @@ class _StartQuizPageState extends State<StartQuizPage> with WidgetsBindingObserv
                 const SizedBox(height: 8),
                 Chip(label: Text(_result?.passed == true ? 'PASSED' : 'NOT PASSED')),
                 const SizedBox(height: 8),
-                Chip(label: Text(_result?.passed == true ? 'PASSED' : 'NOT PASSED')), 
                 const Divider(height: 32),
                 Text('Marks Obtained: ${fmtNum(_result?.marks ?? 0)} / ${fmtNum(_result?.maxMarks ?? 0)}', style: t.headlineSmall),
                 const SizedBox(height: 12),

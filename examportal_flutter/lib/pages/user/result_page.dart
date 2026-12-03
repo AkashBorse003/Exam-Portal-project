@@ -181,6 +181,8 @@ class _ResultPageState extends State<ResultPage> {
 
   Widget _reviewCard(int index, Map<String, dynamic> item) {
     final correct = item['correct'] == true;
+    final manual = item['manualGradingRequired'] == true;
+    final graded = item['graded'] == true;
 
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 6),
@@ -198,8 +200,8 @@ class _ResultPageState extends State<ResultPage> {
                   ),
                 ),
                 Icon(
-                  correct ? Icons.check_circle : Icons.cancel,
-                  color: correct ? Colors.green : Colors.red,
+                  manual ? (graded ? Icons.rate_review : Icons.pending_actions) : (correct ? Icons.check_circle : Icons.cancel),
+                  color: manual ? Colors.orange : (correct ? Colors.green : Colors.red),
                 ),
               ],
             ),
@@ -207,9 +209,12 @@ class _ResultPageState extends State<ResultPage> {
             Text(
               'Your answer: ${(item['selectedAnswer'] ?? '').toString().isEmpty ? 'Not answered' : item['selectedAnswer']}',
             ),
-            Text(
-              'Correct answer: ${(item['correctAnswer'] ?? '').toString()}',
-            ),
+            if (manual)
+              Text(graded ? 'Manual marks awarded: ${item['awardedMarks'] ?? 0}' : 'Awaiting manual grading')
+            else
+              Text('Correct answer: ${(item['correctAnswer'] ?? '').toString()}'),
+            if ((item['gradingFeedback'] ?? '').toString().isNotEmpty)
+              Text('Grader feedback: ${item['gradingFeedback']}'),
             if ((item['explanation'] ?? '').toString().isNotEmpty) ...[
               const SizedBox(height: 6),
               Text('Explanation: ${item['explanation']}'),
