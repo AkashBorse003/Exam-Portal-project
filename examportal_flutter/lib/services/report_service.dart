@@ -13,11 +13,16 @@ class ReportService {
   Future<Uint8List> downloadAdminResultsPdf() async =>
       _api.downloadBytes('/api/reports/results.pdf');
 
+  /// Backend route: GET /api/reports/certificate/{resultId}.pdf
   Future<Uint8List> downloadMyCertificate(int resultId) async =>
-      _api.downloadBytes('/api/reports/my/$resultId/certificate.pdf');
+      _api.downloadBytes('/api/reports/certificate/$resultId.pdf');
 
+  /// Backend route: GET /analytics/quiz/{quizId}/ranking
   Future<List<dynamic>> getQuizRanking(int quizId) async {
-    final response = await _api.get('/api/reports/quiz/$quizId/ranking');
-    return response as List<dynamic>;
+    final response = await _api.get('/analytics/quiz/$quizId/ranking');
+    if (response is! List) {
+      throw ApiException('Unexpected ranking response format');
+    }
+    return response;
   }
 }
