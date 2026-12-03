@@ -22,7 +22,7 @@ jobs:
           cache: maven
       - name: Run backend tests
         working-directory: examportal
-        run: ./mvnw --batch-mode test
+        run: chmod +x mvnw && ./mvnw --batch-mode test
 
   flutter:
     name: Flutter analysis and tests
